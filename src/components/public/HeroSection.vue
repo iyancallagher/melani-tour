@@ -125,14 +125,14 @@ function submitSearch() {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #1a1a1a;
+  color: #000000;
 }
 
 .hero-eyebrow::after {
   content: '';
   width: 80px;
   height: 1px;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .hero-title {
@@ -140,14 +140,14 @@ function submitSearch() {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 800;
   line-height: 1.05;
-  color: #0d0d0d;
+  color: #ffffff;
 }
 
 .hero-desc {
   max-width: 440px;
   font-size: 1.1rem;
   line-height: 1.6;
-  color: #4a4a4a;
+  color: #ffffff;
 }
 
 .pill-btn {
