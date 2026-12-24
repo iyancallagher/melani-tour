@@ -9,6 +9,7 @@ import DestinationCarousel from '@/components/public/DestinationCarousel.vue'
 import TestimonialCard from '@/components/public/TestimonialCard.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import HeroSection from '@/components/public/HeroSection.vue'
+import GallerySection from '@/components/public/GallerySection.vue'
 
 const packagesStore = usePackagesStore()
 const testimonialsStore = useTestimonialsStore()
@@ -94,6 +95,8 @@ const ctaWaUrl = computed(() =>
       <DestinationCarousel :items="siteContent.destinations" />
     </div>
   </section>
+  
+  <GallerySection />
 
   <!-- 6. Testimoni -->
   <section class="section">

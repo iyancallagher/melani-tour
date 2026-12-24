@@ -11,6 +11,7 @@ import PackageDetailView from '@/views/public/PackageDetailView.vue'
 import BookingView from '@/views/public/BookingView.vue'
 import TestimonialsView from '@/views/public/TestimonialsView.vue'
 import ContactView from '@/views/public/ContactView.vue'
+import GalleryView from '@/views/public/GalleryView.vue'
 
 import AdminLoginView from '@/views/admin/AdminLoginView.vue'
 import AdminDashboardView from '@/views/admin/AdminDashboardView.vue'
@@ -87,6 +88,16 @@ const router = createRouter({
             title: 'Kontak & Lokasi',
             description:
               'Hubungi Melani Tour melalui WhatsApp, Instagram @melani.tour, atau kunjungi lokasi kami di Tenggarong, Kutai Kartanegara.',
+          },
+        },
+         {
+          path: 'galeri',
+          name: 'gallery',
+          component: GalleryView,
+          meta: {
+            title: 'Galeri Foto',
+            description:
+              'Lihat momen perjalanan dan keindahan destinasi wisata Kalimantan Timur bersama Melani Tour.',
           },
         },
       ],

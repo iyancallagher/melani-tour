@@ -17,6 +17,7 @@ const ctaForm = ref({ ...siteContent.cta })
 const generalForm = ref({ ...siteContent.general })
 const benefitsForm = ref(siteContent.benefits.map((b) => ({ ...b })))
 const destinationsForm = ref(siteContent.destinations.map((d) => ({ ...d })))
+const galleryForm = ref((siteContent.gallery || []).map((g) => ({ ...g })))
 
 const iconOptions = [
   { value: 'award', label: 'Penghargaan / Sejak 2023' },
@@ -35,6 +36,7 @@ function syncFormsFromStore() {
   generalForm.value = { ...siteContent.general }
   benefitsForm.value = siteContent.benefits.map((b) => ({ ...b }))
   destinationsForm.value = siteContent.destinations.map((d) => ({ ...d }))
+  galleryForm.value = (siteContent.gallery || []).map((g) => ({ ...g }))
 }
 
 onMounted(async () => {
@@ -78,6 +80,57 @@ async function handleDestinationUpload(index, event) {
     uploading.value = false
     event.target.value = ''
   }
+}
+
+async function uploadGalleryImage(file) {
+  const webpDataUrl = await compressImageToWebP(file, { maxWidth: 1200, quality: 0.78 })
+  const blob = await (await fetch(webpDataUrl)).blob()
+  const webpFile = new File([blob], `${crypto.randomUUID()}.webp`, { type: 'image/webp' })
+  return siteContent.uploadSiteImage(webpFile, 'site/gallery')
+}
+
+async function handleGalleryAdd(event) {
+  const files = [...(event.target.files || [])]
+  if (!files.length) return
+  uploading.value = true
+  try {
+    for (const file of files) {
+      const path = await uploadGalleryImage(file)
+      galleryForm.value.push({ id: `gal-${crypto.randomUUID()}`, title: '', image: path })
+    }
+    toast.success('Foto galeri berhasil diunggah. Klik Simpan untuk menerapkan.')
+  } catch (err) {
+    toast.error(err.message || 'Gagal mengunggah foto galeri.')
+  } finally {
+    uploading.value = false
+    event.target.value = ''
+  }
+}
+
+async function handleGalleryReplace(item, event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  uploading.value = true
+  try {
+    item.image = await uploadGalleryImage(file)
+    toast.success('Foto berhasil diganti. Klik Simpan untuk menerapkan.')
+  } catch (err) {
+    toast.error(err.message || 'Gagal mengganti foto.')
+  } finally {
+    uploading.value = false
+    event.target.value = ''
+  }
+}
+
+function removeGallery(idx) {
+  galleryForm.value.splice(idx, 1)
+}
+
+function moveGallery(idx, dir) {
+  const target = idx + dir
+  if (target < 0 || target >= galleryForm.value.length) return
+  const [moved] = galleryForm.value.splice(idx, 1)
+  galleryForm.value.splice(target, 0, moved)
 }
 
 function addBenefit() {
@@ -176,6 +229,25 @@ async function saveDestinations() {
   }
 }
 
+async function saveGallery() {
+  saving.value = true
+  try {
+    await siteContent.saveSection(
+      'gallery',
+      galleryForm.value.map((g) => ({
+        id: g.id,
+        title: String(g.title || '').trim(),
+        image: g.image,
+      })),
+    )
+    toast.success('Galeri berhasil disimpan!')
+  } catch (err) {
+    toast.error(err.message || 'Gagal menyimpan galeri.')
+  } finally {
+    saving.value = false
+  }
+}
+
 async function saveGeneral() {
   saving.value = true
   try {
@@ -215,6 +287,14 @@ async function saveGeneral() {
         @click="activeTab = 'destinations'"
       >
         Destinasi Favorit
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        :class="{ 'is-active': activeTab === 'gallery' }"
+        @click="activeTab = 'gallery'"
+      >
+        Galeri
       </button>
       <button
         type="button"
@@ -459,6 +539,100 @@ async function saveGeneral() {
       <div class="save-bar">
         <button type="submit" class="btn btn-primary btn-lg" :disabled="saving">
           {{ saving ? 'Menyimpan...' : 'Simpan Destinasi Favorit' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Tab Galeri -->
+    <form v-else-if="activeTab === 'gallery'" class="section-editor" @submit.prevent="saveGallery">
+      <div class="editor-head-row">
+        <div>
+          <h2>Galeri Foto</h2>
+          <p class="text-muted">6 foto teratas tampil di Beranda, semuanya tampil di halaman Galeri.</p>
+        </div>
+        <label class="btn btn-outline btn-sm upload-label">
+          <AppIcon name="upload" :size="16" />
+          {{ uploading ? 'Mengunggah...' : 'Unggah Foto' }}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            :disabled="uploading"
+            @change="handleGalleryAdd"
+          />
+        </label>
+      </div>
+
+      <p v-if="!galleryForm.length" class="text-muted">
+        Belum ada foto galeri. Klik "Unggah Foto" untuk menambahkan.
+      </p>
+
+      <div class="cards-2col">
+        <div v-for="(photo, idx) in galleryForm" :key="photo.id || idx" class="card card-body editor-card">
+          <div class="flex items-center justify-between gap-2">
+            <strong>Foto #{{ idx + 1 }}</strong>
+            <div class="flex gap-1">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                aria-label="Geser ke urutan sebelumnya"
+                :disabled="idx === 0"
+                @click="moveGallery(idx, -1)"
+              >
+                <AppIcon name="chevron-left" :size="14" />
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                aria-label="Geser ke urutan berikutnya"
+                :disabled="idx === galleryForm.length - 1"
+                @click="moveGallery(idx, 1)"
+              >
+                <AppIcon name="chevron-right" :size="14" />
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger-soft btn-sm"
+                aria-label="Hapus foto"
+                @click="removeGallery(idx)"
+              >
+                <AppIcon name="trash" :size="14" />
+              </button>
+            </div>
+          </div>
+
+          <div class="img-edit-row">
+            <img
+              :src="siteContent.resolveImage(photo.image)"
+              :alt="photo.title || 'Foto galeri'"
+              class="img-preview-sm"
+            />
+            <div class="img-edit-controls">
+              <label class="btn btn-outline btn-sm upload-label">
+                <AppIcon name="upload" :size="15" />
+                {{ uploading ? 'Mengunggah...' : 'Ganti Foto' }}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  :disabled="uploading"
+                  @change="handleGalleryReplace(photo, $event)"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Keterangan Foto (opsional)</label>
+            <input v-model="photo.title" type="text" class="form-control" />
+          </div>
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <button type="submit" class="btn btn-primary btn-lg" :disabled="saving || uploading">
+          {{ saving ? 'Menyimpan...' : 'Simpan Galeri' }}
         </button>
       </div>
     </form>

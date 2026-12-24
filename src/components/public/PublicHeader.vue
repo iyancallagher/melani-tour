@@ -10,6 +10,7 @@ const mobileOpen = ref(false)
 const navLinks = [
   { label: 'Beranda', to: '/' },
   { label: 'Katalog', to: '/paket' },
+  { label: 'Galeri', to: '/galeri' }, 
   { label: 'Testimoni', to: '/testimoni' },
   { label: 'Kontak', to: '/kontak' },
 ]

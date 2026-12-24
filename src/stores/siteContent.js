@@ -53,6 +53,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   ],
   destinations: FAVORITE_DESTINATIONS.map((d) => ({ ...d })),
+  gallery: [],
   cta: {
     eyebrow: 'Siap Berangkat?',
     title: 'Rencanakan Liburan Impian Anda Bersama Melani Tour',
@@ -72,6 +73,7 @@ export const useSiteContentStore = defineStore('siteContent', () => {
   const hero = ref(cloneDefault('hero'))
   const benefits = ref(cloneDefault('benefits'))
   const destinations = ref(cloneDefault('destinations'))
+  const gallery = ref(cloneDefault('gallery'))
   const cta = ref(cloneDefault('cta'))
 
   const loaded = ref(false)
@@ -87,6 +89,8 @@ export const useSiteContentStore = defineStore('siteContent', () => {
       benefits.value = data.items
     } else if (key === 'destinations' && Array.isArray(data.items)) {
       destinations.value = data.items
+    } else if (key === 'gallery' && Array.isArray(data.items)) {
+      gallery.value = data.items
     } else if (key === 'cta') {
       cta.value = { ...cloneDefault('cta'), ...data }
     }
@@ -138,6 +142,7 @@ export const useSiteContentStore = defineStore('siteContent', () => {
     hero,
     benefits,
     destinations,
+    gallery,
     cta,
     loaded,
     loading,
